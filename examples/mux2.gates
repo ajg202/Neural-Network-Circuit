@@ -1,0 +1,10 @@
+gates 1
+# A 2-to-1 multiplexer: y = a when sel is 0, b when sel is 1.
+input a
+input b
+input sel
+not_sel = NOT sel
+pick_a = AND a not_sel
+pick_b = AND b sel
+result = OR pick_a pick_b
+output y = result

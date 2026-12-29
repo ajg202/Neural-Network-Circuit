@@ -1,0 +1,12 @@
+__pycache__/
+.pytest_cache/
+*.egg-info/
+.venv/
+.ipynb_checkpoints/
+
+# training data and checkpoints; the small .qnet.json exports are committed
+data/
+*.pt
+
+# compiled circuits can be regenerated from models/
+build/

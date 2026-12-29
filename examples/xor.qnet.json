@@ -1,0 +1,23 @@
+{
+  "format": "qnet",
+  "version": 1,
+  "name": "xor",
+  "n_inputs": 2,
+  "layers": [
+    {
+      "type": "threshold",
+      "weights": [
+        [1, 1],
+        [1, 1]
+      ],
+      "bias": [-1, -2]
+    },
+    {
+      "type": "threshold",
+      "weights": [
+        [1, -1]
+      ],
+      "bias": [-1]
+    }
+  ]
+}
