@@ -5,7 +5,6 @@ a list of wires, least significant bit first, representing an unsigned number.
 """
 
 from nncircuit.netlist import Netlist
-from itertools import zip_longest
 
 
 def half_adder(nl: Netlist, a: str, b: str) -> tuple[str, str]:
