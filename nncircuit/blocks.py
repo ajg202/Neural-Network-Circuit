@@ -53,10 +53,16 @@ def ge_const(nl: Netlist, bus: list[str], k: int) -> str:
     own. It may be negative, or larger than the bus can represent.
     """
 
+    if k <= 0:
+        return nl.gate("CONST1")    # every bus is >= 0, so always true
+
+    if k >= 1 << len(bus):
+        return nl.gate("CONST0")    # bus can't represent k, so always false
+
     ge = nl.gate("CONST1")  # start with True, and AND it with every bit check
     for i, bit in enumerate(bus):
         if k & (1 << i):
             ge = nl.gate("AND", ge, bit)
         else:
             ge = nl.gate("OR", ge, bit)
-    raise NotImplementedError("M0: ge_const")
+    return ge
