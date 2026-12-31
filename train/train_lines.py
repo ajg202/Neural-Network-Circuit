@@ -16,4 +16,39 @@ Suggested steps (docs/GAMEPLAN.md explains the ideas):
   6. Reload the file and check it with `evaluate`, not with PyTorch.
 """
 
-raise NotImplementedError("M2: write the training script")
+"""Milestone 2: train a network to find three in a row."""
+
+import numpy as np
+import torch
+
+LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
+HIDDEN = 96
+
+# all 512 grids, one per row, and the right answer for each
+grids = (np.arange(512)[:, None] >> np.arange(9)) & 1
+labels = np.zeros(512, dtype=int)
+for line in LINES:
+    labels[np.all(grids[:, list(line)] == 1, axis=1)] = 1
+print("grids with a line:", labels.sum())
+
+X = torch.tensor(grids).float()
+Y = torch.tensor(labels).float()
+
+# random starting weights between -1 and 1
+torch.manual_seed(0)
+w1 = (torch.rand(HIDDEN, 9) * 2 - 1).requires_grad_()
+b1 = (torch.rand(HIDDEN) * -3).requires_grad_()
+w2 = (torch.rand(1, HIDDEN) * 2 - 1).requires_grad_()
+b2 = torch.zeros(1, requires_grad=True)
+optimizer = torch.optim.Adam([w1, b1, w2, b2], lr=0.01)
+
+for step in range(2001):
+    hidden = torch.sigmoid(X @ w1.T + b1)
+    score = (hidden @ w2.T + b2)[:, 0]
+    loss = torch.nn.functional.binary_cross_entropy_with_logits(score, Y)
+    optimizer.zero_grad()
+    loss.backward()
+    optimizer.step()
+    if step % 200 == 0:
+        wrong = ((score >= 0) != (Y == 1)).sum().item()
+        print(step, f"loss {loss.item():.3f}", "wrong", wrong)
