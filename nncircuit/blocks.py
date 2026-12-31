@@ -70,3 +70,19 @@ def ge_const(nl: Netlist, bus: list[str], k: int) -> str:
         else:
             ge = nl.gate("OR", ge, bit)
     return ge
+
+def mux(nl: Netlist, sel: str, a: str, b: str) -> str:
+    """One wire that equals a when sel is 0, and b when sel is 1."""
+    not_sel = nl.gate("NOT", sel)
+    a_and_not_sel = nl.gate("AND", a, not_sel)
+    b_and_sel = nl.gate("AND", b, sel)
+    return nl.gate("OR", a_and_not_sel, b_and_sel)
+
+
+def greater(nl: Netlist, a: list[str], b: list[str]) -> str:
+    """One wire that is 1 when bus a > bus b. Both have the same length."""
+    gt = nl.gate("CONST0")
+    for bit_a, bit_b in zip(a, b):
+        different = nl.gate("XOR", bit_a, bit_b)          # one gate: 1 when the bits differ
+        gt = mux(nl, different, gt, bit_a)
+    return gt
