@@ -15,4 +15,10 @@ def evaluate(qnet: QNet, x: np.ndarray) -> np.ndarray:
     For an argmax layer, the output bits are the winning index, least
     significant bit first.
     """
-    raise NotImplementedError("M1: evaluate")
+    for layer in qnet.layers:
+        scores = np.dot(x, layer.weights.T) + layer.bias
+        if layer.type == "threshold":
+            x = (scores >= 0).astype(int)
+        else:
+            raise NotImplementedError("M3: argmax")
+    return x
