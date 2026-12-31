@@ -99,12 +99,13 @@ Then compare gate counts with your hand-made circuit. In a trial run while plann
 
 <details><summary>Hint: training gets stuck with dozens of grids wrong</summary>
 
-That is what happened in the trial run too. Two changes fixed it together:
+That is what happened in the trial run too. Three changes fixed it together:
 
 - **Go wider.** Networks with 16 or 32 hidden neurons stalled. 96 or more worked.
 - **Harden gradually.** Start with float weights and sigmoid activations. Once that learns the task, blend slowly from the float values to the rounded ones, then finish training fully quantized.
+- **Start the hidden biases between -3 and 0**, chosen at random, instead of at 0. Then neurons begin by looking for several cells at once.
 
-With both, all 8 runs reached 512 out of 512 in under 20 seconds each.
+With all three, every trial run reached 512 out of 512 in under 30 seconds. Starting the biases at 0 made most runs fail.
 </details>
 
 <details><summary>Hint: off-by-one at the threshold</summary>

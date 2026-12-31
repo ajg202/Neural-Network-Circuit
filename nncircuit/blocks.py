@@ -40,10 +40,14 @@ def add(nl: Netlist, a: list[str], b: list[str]) -> list[str]:
 
 def popcount(nl: Netlist, bits: list[str]) -> list[str]:
     """Count how many of `bits` are 1. Returns the count as a bus."""
-    count = [nl.gate("CONST0")]
-    for bit in bits:
-        count = add(nl, [bit], count)
-    return count
+    if len(bits) == 0:
+        return [nl.gate("CONST0")]      # a bus holding zero
+    if len(bits) == 1:
+        return [bits[0]]      # the count of one bit is...?
+    middle = len(bits) // 2
+    left = popcount(nl, bits[:middle])
+    right = popcount(nl, bits[middle:])
+    return add(nl, left, right)
 
 
 def ge_const(nl: Netlist, bus: list[str], k: int) -> str:
