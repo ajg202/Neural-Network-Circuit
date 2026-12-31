@@ -20,5 +20,6 @@ def evaluate(qnet: QNet, x: np.ndarray) -> np.ndarray:
         if layer.type == "threshold":
             x = (scores >= 0).astype(int)
         else:
-            raise NotImplementedError("M3: argmax")
+            winner = np.argmax(scores, axis=1)
+            x = (winner[:, None] >> np.arange(layer.n_out_bits)) & 1
     return x

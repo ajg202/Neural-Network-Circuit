@@ -20,9 +20,11 @@ Suggested steps (docs/GAMEPLAN.md explains the ideas):
 
 import numpy as np
 import torch
+from nncircuit.evaluate import evaluate
+from nncircuit.qnet import Layer, QNet
 
 LINES = [(0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6), (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6)]
-HIDDEN = 96
+HIDDEN = 128
 
 # all 512 grids, one per row, and the right answer for each
 grids = (np.arange(512)[:, None] >> np.arange(9)) & 1
@@ -42,13 +44,38 @@ w2 = (torch.rand(1, HIDDEN) * 2 - 1).requires_grad_()
 b2 = torch.zeros(1, requires_grad=True)
 optimizer = torch.optim.Adam([w1, b1, w2, b2], lr=0.01)
 
-for step in range(2001):
-    hidden = torch.sigmoid(X @ w1.T + b1)
-    score = (hidden @ w2.T + b2)[:, 0]
-    loss = torch.nn.functional.binary_cross_entropy_with_logits(score, Y)
+def harden(soft, hard, amount):
+    return soft + amount * (hard - soft).detach()
+
+
+def to_int(tensor):
+    return tensor.detach().round().numpy().astype(int)
+
+
+for step in range(8000):
+    amount = min(1, max(0, (step - 1600) / 4000))   # 0 at first, then climbs to 1
+
+    s1 = X @ harden(w1, w1.round(), amount).T + harden(b1, b1.round(), amount)
+    hidden = harden(torch.sigmoid(4 * (s1 + 0.5)), (s1 >= 0).float(), amount)
+    score = (hidden @ harden(w2, w2.round(), amount).T + harden(b2, b2.round(), amount))[:, 0]
+
+    loss = torch.nn.functional.binary_cross_entropy_with_logits(score + 0.5, Y)
     optimizer.zero_grad()
     loss.backward()
     optimizer.step()
-    if step % 200 == 0:
-        wrong = ((score >= 0) != (Y == 1)).sum().item()
-        print(step, f"loss {loss.item():.3f}", "wrong", wrong)
+    with torch.no_grad():       # keep weights between -1 and 1
+        w1.clamp_(-1, 1)
+        w2.clamp_(-1, 1)
+
+    if step % 10 == 0:          # round everything and test the real thing
+        net = QNet("lines", 9, [
+            Layer("threshold", to_int(w1), to_int(b1)),
+            Layer("threshold", to_int(w2), to_int(b2)),
+        ])
+        wrong = (evaluate(net, grids)[:, 0] != labels).sum()
+        if step % 500 == 0 or wrong == 0:
+            print(step, f"amount {amount:.2f}", f"loss {loss.item():.3f}", "wrong", wrong)
+        if wrong == 0:
+            net.save("models/lines.qnet.json")
+            print("saved a perfect network")
+            break

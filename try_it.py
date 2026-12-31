@@ -23,5 +23,5 @@ for va in (0, 1):
     for vb in (0, 1):
         print(va, vb, simulate(nl, {"a": va, "b": vb}))
 
-circuit = compile_qnet(QNet.load("models/lines_by_hand.qnet.json"))
+circuit = compile_qnet(QNet.load("models/lines.qnet.json"))
 print(circuit.counts(), circuit.counts().total())
