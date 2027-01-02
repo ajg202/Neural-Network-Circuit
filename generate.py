@@ -7,6 +7,7 @@ from nncircuit.netlist import Netlist
 from nncircuit.optimize import share_gates, fold_constants, remove_dead
 from nncircuit.qnet import QNet
 from nncircuit.simulate import simulate
+from nncircuit.verilog import to_verilog
 
 CHARS = ".abcdefghijklmnopqrstuvwxyz"
 
@@ -15,6 +16,7 @@ Path("build").mkdir(exist_ok=True)
 circuit = compile_qnet(QNet.load("models/names.qnet.json"))
 circuit = remove_dead(share_gates(fold_constants(circuit)))
 circuit.save("build/names.gates")
+Path("build/names.v").write_text(to_verilog(circuit, "names"))
 
 # from here on, only the circuit is used
 circuit = Netlist.load("build/names.gates")
