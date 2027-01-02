@@ -4,6 +4,7 @@ from pathlib import Path
 
 from nncircuit.compile import compile_qnet
 from nncircuit.netlist import Netlist
+from nncircuit.optimize import share_gates, fold_constants, remove_dead
 from nncircuit.qnet import QNet
 from nncircuit.simulate import simulate
 
@@ -11,7 +12,9 @@ CHARS = ".abcdefghijklmnopqrstuvwxyz"
 
 # compile the network once and save the circuit
 Path("build").mkdir(exist_ok=True)
-compile_qnet(QNet.load("models/names.qnet.json")).save("build/names.gates")
+circuit = compile_qnet(QNet.load("models/names.qnet.json"))
+circuit = remove_dead(share_gates(fold_constants(circuit)))
+circuit.save("build/names.gates")
 
 # from here on, only the circuit is used
 circuit = Netlist.load("build/names.gates")
